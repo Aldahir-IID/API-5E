@@ -64,6 +64,26 @@ app.put('/libros/:id', (req, res) => {
     });
 });
 
+// Configurar ENDPOINT ELIMINAR (DELETE)
+app.get('/libros/eliminar/:id', (req, res) => { // Opción simple para probar en navegador
+    // O mejor usa el estándar DELETE:
+});
+
+app.delete('/libros/:id', (req, res) => {
+    const { id } = req.params; // Captura el ID de la URL
+    const sql = "DELETE FROM libros WHERE id = ?";
+
+    db.query(sql, [id], (err, resultado) => {
+        if (err) return res.status(500).json({ error: err.message });
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensaje: "El ID no existe, nada que borrar" });
+        }
+
+        res.status(200).json({ mensaje: `Libro con ID ${id} eliminado correctamente` });
+    });
+});
+
 //Configurar de la puerto
 app.listen(3000,()=>{
     console.log("Servidor Activo por el puerto 3000")
