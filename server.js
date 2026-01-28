@@ -36,6 +36,34 @@ app.get('/libros',(req,res) =>{
     })
 })
 
+// Configurar ENDPOINT ACTUALIZAR (PUT)
+app.put('/libros/:id', (req, res) => {
+    const { id } = req.params; // Captura el ID de la URL
+    const { Titulo, Autor, Publicacion, Genero, Editorial, ISBN, Precio } = req.body;
+    
+    const sql = `UPDATE libros SET 
+                Titulo = ?, 
+                Autor = ?, 
+                Publicacion = ?, 
+                Genero = ?, 
+                Editorial = ?, 
+                ISBN = ?, 
+                Precio = ? 
+                WHERE id = ?`;
+
+    const values = [Titulo, Autor, Publicacion, Genero, Editorial, ISBN, Precio, id];
+
+    db.query(sql, values, (err, resultado) => {
+        if (err) return res.status(500).json(err);
+        
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensaje: "Libro no encontrado" });
+        }
+
+        res.status(200).json({ mensaje: "Libro actualizado correctamente" });
+    });
+});
+
 //Configurar de la puerto
 app.listen(3000,()=>{
     console.log("Servidor Activo por el puerto 3000")
