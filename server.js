@@ -7,10 +7,24 @@ app.use(express.json())
 //---Configuracion de base de datos
 const db = mysql.createConnection({
     host: 'localhost',
-    usuario: 'root',
+    user: 'root',
     password: '',
     database: 'libreria'
 })
+
+
+//--- Configurar ENDPOINT INSERTAR(POST)---------------------------
+app.post('/libros', (req, res) => {
+    const { Titulo, Autor, Publicacion, Genero, Editorial, ISBN, Precio } = req.body;
+    const sql = "INSERT INTO libros (Titulo, Autor, Publicacion, Genero, Editorial, ISBN, Precio) VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+    db.query(sql, [Titulo, Autor, Publicacion, Genero, Editorial, ISBN, Precio], (err, result) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        res.status(201).json({ mensaje: "Libro insertado con éxito", id: result.insertId });
+    });
+});
 
 //Configurar ENDPOINT MOSTRAR(GET)
 app.get('/libros',(req,res) =>{
